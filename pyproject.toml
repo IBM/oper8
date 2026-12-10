@@ -75,7 +75,7 @@ dev-graph = [
 
 dev-fmt = [
     "pre-commit>=3.0.4,<5.0",
-    "ruff==0.17.6",
+    "ruff==0.17.7",
 ]
 
 dev-build = [
