@@ -162,7 +162,7 @@ def generate_derived_key_cert_pair(ca_key, san_list, encode=True, key_cert_sign=
     #   the derived certificate. With openssl 1.1.1k, this results in an invalid
     #   certificate that fails with "self signed certificate."
     #   CITE: https://stackoverflow.com/a/19738223
-    cert = (
+    cert_builder = (
         x509.CertificateBuilder()
         .subject_name(get_subject(f"{DEFAULT_COMMON_NAME}.server"))
         .issuer_name(get_subject())
@@ -174,11 +174,16 @@ def generate_derived_key_cert_pair(ca_key, san_list, encode=True, key_cert_sign=
             datetime.datetime.now(datetime.timezone.utc)
             + datetime.timedelta(days=10000)
         )
-        .add_extension(
+    )
+
+    if san_list:
+        cert_builder = cert_builder.add_extension(
             x509.SubjectAlternativeName([x509.DNSName(san) for san in san_list]),
             critical=False,
         )
-        .add_extension(
+
+    cert = (
+        cert_builder.add_extension(
             # X509v3 Key Usage: critical
             #     Digital Signature, Key Encipherment
             x509.KeyUsage(
